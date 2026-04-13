@@ -1,0 +1,57 @@
+# -----------------------------
+# OS / editor noise
+# -----------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# -----------------------------
+# Python cache / tooling
+# -----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# -----------------------------
+# Virtual environments
+# -----------------------------
+.venv/
+venv/
+.env
+
+# -----------------------------
+# Local datasets / large archives
+# -----------------------------
+dl_challenge/
+dl_challenge.tar.xz
+
+
+# -----------------------------
+# Training / experiment outputs
+# -----------------------------
+experiments/
+inference_outputs/
+mlruns/
+mlflow.db
+mlflow.db-*
+logs/
+
+# -----------------------------
+# Model weights / export artifacts
+# -----------------------------
+weights/
+checkpoints/
+*.pth
+*.pt
+*.onnx
+*.engine
+*.trt
+*.pkl
+

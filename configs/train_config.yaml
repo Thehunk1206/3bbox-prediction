@@ -1,0 +1,157 @@
+model_variant: "vit_small"            # Options: vit_small, vit_base, convnext_tiny, convnext_small, convnext_base
+model_scale: "small"                  # Neck/Head scale: small | base | large
+model_depthwise: true                 # Use depthwise-separable convs in neck/head
+pretrained: true
+
+pointmae:
+  enabled: false
+  checkpoint: "https://github.com/Pang-Yatian/Point-MAE/releases/download/main/pretrain.pth"
+  token_dim: 384
+  layers: 12
+  heads: 6
+  group_size: 32
+
+pointnet2:
+  enabled: true
+  checkpoint: "weights/3detr/scannet_masked_ep1080.pth"
+  npoints: 2048
+  pre_sample: 8192
+  sampling: "random"
+  radius: 0.2
+  nsample: 64
+  feature_dim: 256
+
+backbone:
+  freeze: true                       
+  freeze_epochs: 5                   # Unfreeze backbone after this many epochs (0 = never unfreeze)
+
+# Data 
+data:
+  data_dir: "dl_challenge"
+  xyz_scale: 0.5                  # Max expected XYZ range in metres (normalizes XYZ to [-1, 1])
+  dims_ref: 0.10                   # Reference size for dimension regression (dataset mean ≈ 0.104m)
+  num_workers: 4
+
+  # Simple random split (used when use_kfold: false)
+  train_split: 0.70                
+  val_split: 0.20                   
+  test_split: 0.10             
+
+  # K-Fold cross-validation (overrides train/val/test splits above)
+  use_kfold: false
+  k_folds: 5                          # Total number of folds
+  fold_index: 0                       # Which fold to use as val (0-indexed)
+
+# Augmentation 
+augmentation:
+  use_rotation: true
+  rotation_max_deg: 20.0
+
+  use_blur: true
+  blur_kernel_size: 5
+  blur_sigma: [0.1, 2.0]
+  blur_prob: 0.2
+
+  use_point_dropout: true
+  point_dropout_num_clusters: 5
+  point_dropout_cluster_radius: 15
+  point_dropout_prob: 0.05
+
+  use_color_jitter: true
+  jitter_brightness: 0.3
+  jitter_contrast: 0.2
+  jitter_saturation: 0.2
+  jitter_prob: 0.5
+
+  use_coord_jitter: true
+  coord_jitter_sigma: 0.002
+  coord_jitter_prob: 0.5
+
+  # Batch-level 3D CutMix / MixUp (extended augmentation)
+  use_cutmix3d: false
+  cutmix_prob: 0.0
+  cutmix_min_ratio: 0.25
+  cutmix_max_ratio: 0.50
+
+  use_mixup3d: false
+  mixup_prob: 0.0
+  mixup_alpha: 0.8
+  mixup_rgb_only: false
+
+# Loss
+loss:
+  use_heatmap: true
+  heatmap_weight: 5.0
+  focal_alpha: 2.0
+  focal_gamma: 4.0
+  heatmap_sigma: 2.0
+
+  use_center: true
+  offset_weight: 1.0
+  depth_weight: 1.0
+
+  use_size: true
+  size_weight: 1.0
+
+  use_yaw: true
+  yaw_weight: 1.0
+
+  use_depth_supervision: false
+  depth_supervision_weight: 0.0
+
+  use_iou: true
+  iou_weight: 0.1    
+
+  use_corner: true
+  corner_weight: 0.5
+  
+  use_size_reg: true
+  size_reg_weight: 0.5
+
+  ramp_epochs: 0      
+  giou_boost_epoch: 10
+  giou_boost_factor: 5.0      
+
+# DETR3D-style set loss
+detr3d_loss:
+  num_queries: 48
+  query_score_floor: 0.005
+  matcher_cost_giou: 2.0
+  matcher_cost_box_corners: 1.0
+  matcher_cost_objectness: 0.5
+  loss_giou_weight: 2.0
+  loss_box_corners_weight: 1.0
+  loss_size_weight: 0.7
+  loss_size_reg_weight: 0.05
+  loss_yaw_weight: 1.0
+  loss_objectness_weight: 1.0
+  giou_boost_epoch: 15
+  giou_boost_factor: 1.5
+
+# Metrics 
+metrics:
+  iou_thresholds: [0.25, 0.5]
+  diagnostic_iou_threshold: 0.25
+  score_threshold: 0.15
+  nms_iou_threshold: 0.25
+  max_detections: 40
+  use_bev_for_025: true
+  center_match_radius: null
+  edge_crop_ratio: 0.08
+  nms_mode: "bev"
+
+# Training 
+training:
+  epochs: 120
+  batch_size: 8
+  learning_rate: 0.0002
+  weight_decay: 0.05
+  lr_scheduler: "cosine"              # cosine | step | none
+  warmup_epochs: 3
+  gradient_clip: 1.0
+  mixed_precision: "bf16"               # "no" is safest for MPS; fp16/bf16 for CUDA
+  log_every_n_steps: 10
+  save_dir: "checkpoints"
+  experiment_name: "vit_small_pointnet2_detr3d_yaw_tuned"
+  eval_every_n_epochs: 5
+  loss_backend: "center3d_set"

@@ -1,0 +1,20 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.10.0
+torchvision==0.25.0
+torchaudio==2.10.0
+numpy
+matplotlib
+open3d
+kornia
+timm
+mlflow
+huggingface_hub
+accelerate
+scipy
+shapely
+pyyaml
+scikit-learn
+onnx
+onnxruntime
+pillow
+plotly
